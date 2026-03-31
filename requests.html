@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Requests - Medicine Care</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+        .request-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+        .status-badge {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-pills"></i> Medicine Care
+            </a>
+            <div class="ms-auto">
+                <a href="/dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+                <a href="/logout" class="btn btn-danger btn-sm ms-2">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-inbox"></i> Requests Received</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for req in received %}
+                        <div class="request-card position-relative">
+                            <div class="status-badge">
+                                <span class="badge bg-{% if req.status == 'pending' %}warning{% elif req.status == 'accepted' %}success{% else %}danger{% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </div>
+                            <h6>{{ req.medicine.name }}</h6>
+                            <p class="mb-1"><i class="fas fa-user"></i> From: {{ req.requester.username }}</p>
+                            <small class="text-muted">{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            
+                            {% if req.status == 'pending' %}
+                            <div class="mt-2">
+                                <a href="/request/{{ req.id }}/accept" class="btn btn-success btn-sm">Accept</a>
+                                <a href="/request/{{ req.id }}/reject" class="btn btn-danger btn-sm">Reject</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center">No requests received</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-paper-plane"></i> Requests Sent</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for req in sent %}
+                        <div class="request-card">
+                            <h6>{{ req.medicine.name }}</h6>
+                            <p class="mb-1"><i class="fas fa-user"></i> To: {{ req.owner.username }}</p>
+                            <span class="badge bg-{% if req.status == 'pending' %}warning{% elif req.status == 'accepted' %}success{% else %}danger{% endif %}">
+                                {{ req.status }}
+                            </span>
+                            <small class="text-muted d-block mt-1">{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center">No requests sent</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
